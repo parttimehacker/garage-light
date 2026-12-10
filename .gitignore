@@ -1,0 +1,12 @@
+# WiFi credentials - never commit
+secrets.h
+
+# PlatformIO
+.pio/
+.vscode/
+
+# Arduino IDE / OS cruft
+build/
+*.bin
+.DS_Store
+Thumbs.db
