@@ -73,6 +73,16 @@ const char* modeName() {
   }
 }
 
+// Uptime as "Nd hh:mm:ss", so log lines show when something happened
+// (e.g. which hour an Alexa "off" arrived). Uses a static buffer: print it before calling again.
+const char* uptime() {
+  static char buf[20];
+  uint32_t s = millis() / 1000UL;
+  snprintf(buf, sizeof(buf), "%lud %02lu:%02lu:%02lu",
+           s / 86400UL, (s / 3600UL) % 24UL, (s / 60UL) % 60UL, s % 60UL);
+  return buf;
+}
+
 // Drive the relay + status LED, and keep Alexa's view of the device in sync
 // so the Alexa app shows the lights as on when motion turned them on.
 void setLights(bool on) {
@@ -112,14 +122,17 @@ void setMotionEnabled(bool enabled) {
 // ---------------------------------------------------------------------------
 void onAlexaLights(EspalexaDevice* d) {
   bool on = d->getValue() > 0;  // relay is on/off only; any brightness > 0 means on
-  Serial.printf("[alexa] lights -> %s\n", on ? "on" : "off");
+  Serial.printf("[alexa] lights -> %s  (uptime %s)\n", on ? "on" : "off", uptime());
   if (on) turnOnManual();
   else    turnOffManual();
 }
 
 void onAlexaSensor(EspalexaDevice* d) {
   bool on = d->getValue() > 0;
-  Serial.printf("[alexa] sensor -> %s\n", on ? "on" : "off");
+  // Only Alexa (or the serial "sensor off" command) can disable motion detection.
+  // If this line appears when nobody asked, an Alexa routine, Hunch or group
+  // command sent it. See "Troubleshooting" in README.md.
+  Serial.printf("[alexa] sensor -> %s  (uptime %s)\n", on ? "on" : "off", uptime());
   setMotionEnabled(on);
 }
 
