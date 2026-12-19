@@ -167,6 +167,21 @@ cost of an account and an internet dependency.
   stays low while the board boots.
 - **Random triggers:** lower the PIR sensitivity, move the PIR away from the board and
   from heat sources and vents, and check that the PIR has a solid 5 V supply.
+- **Motion Sensor (or Garage Light) turns off by itself, often at night:** the firmware
+  never disables motion detection on its own; a reboot actually turns it back on. The
+  "off" comes from Alexa. Espalexa can only present devices to Alexa as Hue light bulbs,
+  so Alexa treats "Motion Sensor" as a light, and anything that turns off lights turns it
+  off too:
+  - **Hunches.** Alexa can turn off lights it thinks were left on, usually at bedtime or
+    when you're away. In the Alexa app, open *More > Settings > Hunches* and turn off
+    automatic actions (or exclude these devices).
+  - **Routines** such as "Good night" or a scheduled "turn off all lights".
+  - **"Alexa, turn off the lights"** or "...all lights", and room or group commands when the
+    device is in that room or group. Move "Motion Sensor" out of light groups and rooms.
+
+  To see what sent it, check the device's history in the Alexa app (*More > Activity >
+  Smart Home*). The Serial Monitor also logs `[alexa] sensor -> off (uptime ...)`
+  whenever Alexa turns motion detection off.
 - **WiFi drops:** after a reconnect, the firmware reboots itself the next time the lights
   are off. This makes sure Alexa discovery keeps working.
 
